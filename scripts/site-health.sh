@@ -40,6 +40,30 @@ for url in "$HARDSTYLE" "$HARDCORE" "$DEEP_TECHNO" "$NUJAZZ"; do
   fi
 done
 
+# Chequeo de AUDIO REAL: que el mount responda 200 no significa que esté sonando
+# música (un mount puede servir silencio o un tono). ffmpeg mide volumen real:
+# mean_volume muy bajo (< -50 dB) = silencio → alerta.
+echo "== Audio real (ffmpeg volumedetect, 6s por mount) =="
+if command -v ffmpeg >/dev/null 2>&1; then
+  for url in "$HARDSTYLE" "$HARDCORE" "$DEEP_TECHNO" "$NUJAZZ"; do
+    printf '%s → ' "$url"
+    vd=$(ffmpeg -hide_banner -nostdin -t 6 -i "$url" -af volumedetect -f null - 2>&1 \
+         | grep -o 'mean_volume: [-0-9.]* dB' | head -1)
+    mean=$(echo "$vd" | grep -o '\-*[0-9.]*')
+    if [[ -z "$mean" ]]; then
+      echo "ALERTA (no se pudo medir volumen)"
+      fail=1
+    elif awk -v m="$mean" 'BEGIN{exit !(m > -50)}'; then
+      echo "OK (mean $mean dB)"
+    else
+      echo "ALERTA (silencio: mean $mean dB)"
+      fail=1
+    fi
+  done
+else
+  echo "FFMPEG no instalado → chequeo de audio real OMITIDO"
+fi
+
 echo "== Frescura de noticias =="
 if [[ -f "$NEWS_JSON" ]]; then
   node -e '
