@@ -108,7 +108,10 @@
 /* --- Reducción de movimiento --- */
 @media (prefers-reduced-motion: reduce) {
   .cursor, .tty-cursor::after, .st-live, .pb-playing-wave,
-  .pb-vu-bar, .pb-viz-mode-pulse, .pb-track-flash { animation: none !important; }
+  .pb-vu-bar, .pb-viz-mode-pulse, .pb-track-flash,
+  .player-bar.playing .pb-vu-seg,
+  .brand:hover .brand-name::before,
+  .brand:hover .brand-name::after { animation: none !important; }
 }
 
 /* ============================================================

@@ -256,7 +256,9 @@ html, body {
 }
 /* WCAG 2.3.3: sin pulso si el usuario pidió menos movimiento. */
 @media (prefers-reduced-motion: reduce) {
-  .pb-stream-state .pb-ss-dot { animation: none !important; }
+  .pb-stream-state .pb-ss-dot,
+  .st-live,
+  .player-bar.playing .pb-vu-seg { animation: none !important; }
 }
 
 /* --- Visualizer --- */
