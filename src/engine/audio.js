@@ -206,6 +206,14 @@ class AudioEngine {
   // stream vuelve a mandar CORS (p.ej. Zeno cambió de backend).
   restoreCors() {
     if (!this.corsFallback) return false
+    // MISMO invariant que ensureBridge()/rebuildGraph(): el grafo Web Audio
+    // solo se arma con un gesto real del usuario. restoreCors() se llama
+    // desde el rAF del visualizer (sin gesto garantizado): armar acá el
+    // grafo nace un AudioContext suspended con el elemento ya sonando →
+    // el MediaElementSource queda MUDO para siempre (la radio se apaga y
+    // parece "stream caído"). Sin gesto: seguir en fallback (el audio
+    // nativo sigue sonando) y esperar el próximo gesto.
+    if (!this._hasGesture) return false
     const src = this.audio.src
     this.audio.pause()
     this.audio = this._createAudio(true)
@@ -213,6 +221,12 @@ class AudioEngine {
     if (src) this.audio.src = src
     this.bridge = new AnalyserBridge(this.audio)
     this.corsFallback = false
+    // El bridge nuevo nace con gain 0.8 hardcodeado (AnalyserBridge.build):
+    // aplicar el volumen real del store y arrancar el ctx, igual que
+    // ensureBridge() y rebuildGraph() hacen. Sin esto el usuario escuchaba
+    // al 80% y el VOL % mentía justo después de un restore.
+    this.bridge.ensureRunning()
+    this.applyVolume(getState().volume)
     this.bindEvents()
     if (src) { this.audio.load(); this.audio.play().catch(() => setLoading(false)) }
     console.info('[audio] CORS restaurado (analizador real de vuelta)')
