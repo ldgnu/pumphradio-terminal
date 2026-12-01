@@ -32,7 +32,7 @@ async function mbFetch(path) {
   let r, tries = 0
   while (tries < 3) {
     try {
-      r = await fetch(`${MB_BASE}${path}`, { headers: { 'User-Agent': UA, 'Accept': 'application/json' } })
+      r = await fetch(`${MB_BASE}${path}`, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, signal: AbortSignal.timeout(8000) })
       if (r.status === 503) { await sleep(2000); tries++; continue }
       if (!r.ok) return null
       return await r.json()
@@ -89,7 +89,7 @@ export async function enrich(artist, track) {
   // 2) Cover Art Archive (sólo si tenemos release-mbid)
   if (releaseMbid) {
     try {
-      const r = await fetch(`${CAA_BASE}/release/${releaseMbid}`)
+      const r = await fetch(`${CAA_BASE}/release/${releaseMbid}`, { signal: AbortSignal.timeout(8000) })
       if (r.ok) {
         const d = await r.json()
         const front = d.images?.find(i => i.front) || d.images?.[0]
@@ -145,7 +145,8 @@ export async function enrich(artist, track) {
           try {
             const wdUrl = `https://www.wikidata.org/wiki/Special:EntityData/${wikidataId}.json`
             const r = await fetch(wdUrl, { 
-              headers: { 'User-Agent': UA, 'Accept': 'application/json' } 
+              headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+              signal: AbortSignal.timeout(8000),
             })
             if (r.ok) {
               const wdData = await r.json()
