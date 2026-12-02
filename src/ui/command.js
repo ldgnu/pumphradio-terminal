@@ -15,7 +15,7 @@ import { openHistory, openFavorites } from './views.js'
 import { toggleAmbient, isAmbient } from './ambient.js'
 import { openHelp } from './help.js'
 import { setTheme, currentTheme, THEMES } from '../themes.js'
-import { upcoming, nyeEvents, fmtLine, fmtRange, daysUntil } from '../events.js'
+import { upcoming, nyeEvents, thisWeek, fmtLine, fmtRange, daysUntil } from '../events.js'
 
 let input = null
 let open = false
@@ -95,6 +95,22 @@ function run(cmd) {
       }
       // Una sola línea (la consola es de un renglón): separador " ·· ".
       log('> NYE ' + list.length + ' · ' + list.map(e => fmtLine(e)).join('  ··  '))
+      break
+    }
+    case 'week':
+    case 'semana':
+    case 'esta-semana': {
+      const list = thisWeek()
+      if (!list.length) {
+        const next = upcoming()[0]
+        log('> WEEK · nada en 7 días' + (next ? ' · próximo: ' + fmtLine(next) : ''))
+        break
+      }
+      // Los que arrancan hoy o ya están en curso van primero (destacados).
+      const hoy = list.filter(e => daysUntil(e.date) <= 0)
+      const rest = list.filter(e => daysUntil(e.date) > 0)
+      const all = [...hoy, ...rest]
+      log('> WEEK ' + all.length + ' · ' + all.map(e => fmtLine(e)).join('  ··  '))
       break
     }
     case 'events':

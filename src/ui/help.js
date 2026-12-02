@@ -39,6 +39,7 @@ export function openHelp() {
           ${cmd('theme &lt;name&gt;', 'switch theme')}
           ${cmd('viz &lt;mode&gt;', 'visualizer mode')}
           ${cmd('signal', 'signal quality')}
+          ${cmd('week', 'events this week')}
           ${cmd('nye', 'new year events')}
           ${cmd('events [all]', 'festival agenda')}
           ${cmd('event &lt;name&gt;', 'one event + line-up')}

@@ -150,6 +150,18 @@ export function nyeEvents (now = new Date()) {
   })
 }
 
+/**
+ * Eventos de "esta semana": arrancan dentro de los próximos 7 días (o ya
+ * están en curso). Es la ventana que importa para promocionar en la radio.
+ */
+export function thisWeek (now = new Date()) {
+  return upcoming().filter(e => {
+    const d = daysUntil(e.date)
+    const end = daysUntil(e.endDate || e.date)
+    return end >= 0 && d <= 7
+  })
+}
+
 /** "30 dic" / "30 dic – 1 ene" */
 export function fmtRange (e) {
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
