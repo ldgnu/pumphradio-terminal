@@ -1,0 +1,177 @@
+/**
+ * events.js — Agenda de eventos de la escena harder styles.
+ *
+ * Datos curados a mano (no hay API ni RSS confiable de festivales: hardstyle.com
+ * no tiene feed, Q-dance es SPA y los agregadores tipo Festileaks mezclan
+ * géneros). Se mantiene acá y se refresca cuando hay anuncios.
+ *
+ * El comando `/nye` (New Year's Eve) filtra por la ventana de fin de año;
+ * `events` sin filtro muestra todo lo que esté por venir.
+ */
+
+// `date` en formato ISO (YYYY-MM-DD) = primer día del evento.
+export const EVENTS = [
+  {
+    id: 'hardshift-2026',
+    name: 'Hardshift Festival',
+    date: '2026-12-04',
+    endDate: '2026-12-05',
+    city: 'Múnich',
+    country: 'DE',
+    venue: 'Zenith',
+    lineup: ['Angerfist', 'D-Block & S-te-Fan', 'Rebelion', 'Sound Rush'],
+    tags: ['hardstyle', 'hardcore']
+  },
+  {
+    id: 'dystopia-2026',
+    name: 'Dystopia',
+    date: '2026-12-04',
+    endDate: '2026-12-05',
+    city: 'Mannheim',
+    country: 'DE',
+    venue: '',
+    lineup: ['Billx', 'The Prophet', 'Sound Rush'],
+    tags: ['hardstyle', 'frenchcore']
+  },
+  {
+    id: 'toxicator-2026',
+    name: 'Toxicator',
+    date: '2026-12-05',
+    endDate: '2026-12-06',
+    city: 'Mannheim',
+    country: 'DE',
+    venue: 'Maimarkthalle',
+    lineup: [],
+    tags: ['hardstyle', 'hardcore']
+  },
+  {
+    id: 'thunderdome-2026',
+    name: 'Thunderdome',
+    date: '2026-12-11',
+    endDate: '2026-12-12',
+    city: 'Amberes',
+    country: 'BE',
+    venue: 'Sportpaleis',
+    lineup: [],
+    tags: ['hardcore'],
+    note: 'El templo del hardcore. Edición de aniversario.'
+  },
+  {
+    id: 'fcknye-2026',
+    name: 'FCKNYE Festival',
+    date: '2026-12-30',
+    endDate: '2027-01-01',
+    city: 'Bruselas',
+    country: 'BE',
+    venue: 'Brussels Expo',
+    lineup: ['Angerfist', 'Showtek', 'Rebelion', 'Partyraiser', 'Rooler', 'Sickmode', 'Dimitri K', 'Miss K8'],
+    tags: ['hardstyle', 'hardcore', 'rawstyle'],
+    note: 'Tres días: 30 y 31 dic + 1 ene. Battles tipo Deadly Guns vs Miss K8.'
+  },
+  {
+    id: 'rebirth-2027',
+    name: 'REBiRTH Festival',
+    date: '2027-04-09',
+    endDate: '2027-04-11',
+    city: 'Haaren',
+    country: 'NL',
+    venue: 'Evenemententerrein',
+    lineup: [],
+    tags: ['hardstyle', 'hardcore'],
+    note: '300+ artistas confirmados · 13 REBiRTH Evolution Specials.'
+  },
+  {
+    id: 'defqon1-2027',
+    name: 'Defqon.1 — The Deepening',
+    date: '2027-06-24',
+    endDate: '2027-06-27',
+    city: 'Biddinghuizen',
+    country: 'NL',
+    venue: 'Evenemententerrein Walibi',
+    lineup: [],
+    tags: ['hardstyle', 'hardcore'],
+    note: 'SOLD OUT 8 meses antes. Anthem de Rebelion. Waiting list abierta en Q-dance.'
+  },
+  {
+    id: 'dominator-2027',
+    name: 'Dominator',
+    date: '2027-07-15',
+    endDate: '2027-07-18',
+    city: 'Eersel',
+    country: 'NL',
+    venue: 'Evenemententerrein',
+    lineup: [],
+    tags: ['hardcore'],
+    note: 'Se expande a 3 días (agrega jueves). Tema: FUEL THE CHAOS.'
+  }
+]
+
+const MS_DAY = 86400000
+
+/** Fecha de hoy a medianoche local (para comparar por día, no por hora). */
+function today0 () {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+/** Días que faltan desde hoy hasta `iso` (negativo = ya pasó). */
+export function daysUntil (iso) {
+  const t = new Date(iso + 'T00:00:00')
+  if (Number.isNaN(t.getTime())) return NaN
+  return Math.round((t - today0()) / MS_DAY)
+}
+
+/** Eventos que todavía no terminaron, ordenados por fecha. */
+export function upcoming (list = EVENTS) {
+  return list
+    .filter(e => {
+      const end = e.endDate || e.date
+      return daysUntil(end) >= 0
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/**
+ * Ventana de fin de año: eventos que arrancan desde el 26/12 del año en curso
+ * hasta el 2/01 del siguiente (los festivales de NYE caen ahí). Si hoy ya
+ * estamos dentro de esa ventana, devuelve los que aún no terminaron.
+ */
+export function nyeEvents (now = new Date()) {
+  const y = now.getFullYear()
+  const from = `${y}-12-26`
+  const to = `${y + 1}-01-02`
+  const all = upcoming()
+  return all.filter(e => {
+    const start = e.date
+    const end = e.endDate || e.date
+    // solapamiento con la ventana
+    return start <= to && end >= from
+  })
+}
+
+/** "30 dic" / "30 dic – 1 ene" */
+export function fmtRange (e) {
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const p = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return { d, m: MES[m - 1], y }
+  }
+  const a = p(e.date)
+  if (!e.endDate || e.endDate === e.date) return `${a.d} ${a.m}`
+  const b = p(e.endDate)
+  if (a.m === b.m) return `${a.d}–${b.d} ${a.m}`
+  return `${a.d} ${a.m} – ${b.d} ${b.m}`
+}
+
+/** Línea compacta para la línea de comando. */
+export function fmtLine (e, { showDays = true } = {}) {
+  const left = daysUntil(e.endDate || e.date)
+  const when = showDays
+    ? (left === 0 ? 'HOY' : left === 1 ? 'MAÑANA' : `en ${left}d`)
+    : ''
+  const parts = [`${fmtRange(e)} ${e.name}`]
+  if (e.city) parts.push(e.city)
+  if (when) parts.push(when)
+  return parts.join(' · ')
+}

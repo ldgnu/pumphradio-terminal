@@ -15,6 +15,7 @@ import { openHistory, openFavorites } from './views.js'
 import { toggleAmbient, isAmbient } from './ambient.js'
 import { openHelp } from './help.js'
 import { setTheme, currentTheme, THEMES } from '../themes.js'
+import { upcoming, nyeEvents, fmtLine, fmtRange, daysUntil } from '../events.js'
 
 let input = null
 let open = false
@@ -83,6 +84,42 @@ function run(cmd) {
       renderForStation(getState().station)
       log('> signal intelligence · ' + (getState().station?.name || 'all'))
       break
+    case 'nye':
+    case 'nuevo':
+    case 'nye26': {
+      const list = nyeEvents()
+      if (!list.length) {
+        const next = upcoming()[0]
+        log('> nye · sin eventos de fin de año cargados' + (next ? ' · próximo: ' + fmtLine(next) : ''))
+        break
+      }
+      // Una sola línea (la consola es de un renglón): separador " ·· ".
+      log('> NYE ' + list.length + ' · ' + list.map(e => fmtLine(e)).join('  ··  '))
+      break
+    }
+    case 'events':
+    case 'agenda':
+    case 'shows': {
+      const list = upcoming()
+      if (!list.length) { log('> agenda vacía'); break }
+      const lim = a === 'all' ? list.length : 4
+      const shown = list.slice(0, lim)
+      const tail = list.length > shown.length ? ` · +${list.length - shown.length} más (events all)` : ''
+      log('> AGENDA ' + list.length + ' · ' + shown.map(e => fmtLine(e)).join('  ··  ') + tail)
+      break
+    }
+    case 'event': {
+      const list = upcoming()
+      const q = a.trim()
+      const e = list.find(x => x.id === q || x.name.toLowerCase().includes(q))
+      if (!e) { log('> event not found: ' + (q || '(vacío)') + ' · try events'); break }
+      const dias = daysUntil(e.date)
+      const cuando = dias < 0 ? 'en curso' : dias === 0 ? 'HOY' : `en ${dias}d`
+      const lineup = e.lineup.length ? ' · LINE-UP: ' + e.lineup.join(', ') : ''
+      const note = e.note ? ' · ' + e.note : ''
+      log(`> ${e.name} · ${fmtRange(e)} · ${cuando}${e.city ? ' · ' + e.city : ''}${e.venue ? ' · ' + e.venue : ''}${lineup}${note}`)
+      break
+    }
     case 'history':
     case 'log':
       openHistory()
