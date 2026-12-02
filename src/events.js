@@ -96,7 +96,7 @@ export const EVENTS = [
     id: 'dominator-2027',
     name: 'Dominator',
     date: '2027-07-15',
-    endDate: '2027-07-18',
+    endDate: '2027-07-17',
     city: 'Eersel',
     country: 'NL',
     venue: 'Evenemententerrein',
