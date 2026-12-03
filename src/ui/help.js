@@ -40,6 +40,7 @@ export function openHelp() {
           ${cmd('viz &lt;mode&gt;', 'visualizer mode')}
           ${cmd('signal', 'signal quality')}
           ${cmd('week', 'events this week')}
+          ${cmd('doctor', 'check event data')}
           ${cmd('nye', 'new year events')}
           ${cmd('events [all]', 'festival agenda')}
           ${cmd('event &lt;name&gt;', 'one event + line-up')}

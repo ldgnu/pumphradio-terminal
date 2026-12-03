@@ -19,8 +19,9 @@ export const EVENTS = [
     city: 'Múnich',
     country: 'DE',
     venue: 'Zenith',
-    lineup: ['Angerfist', 'D-Block & S-te-Fan', 'Rebelion', 'Sound Rush'],
-    tags: ['hardstyle', 'hardcore']
+    lineup: ['Angerfist', 'Neophyte', 'Sub Zero Project', 'Phuture Noize', 'D-Block & S-te-Fan', 'Rebelion', 'Sound Rush'],
+    tags: ['hardstyle', 'hardcore'],
+    note: '4 escenarios · +40 acts.'
   },
   {
     id: 'dystopia-2026',
@@ -42,7 +43,8 @@ export const EVENTS = [
     country: 'DE',
     venue: 'Maimarkthalle',
     lineup: [],
-    tags: ['hardstyle', 'hardcore']
+    tags: ['hardstyle', 'hardcore'],
+    note: '3 pisos · 20:00 a 06:00. Anthem oficial: GIFTIG (Dr Donk & DIKKE BAAP).'
   },
   {
     id: 'thunderdome-2026',
@@ -54,7 +56,7 @@ export const EVENTS = [
     venue: 'Sportpaleis',
     lineup: [],
     tags: ['hardcore'],
-    note: 'El templo del hardcore. Edición de aniversario.'
+    note: 'AFAS Dome · dos noches, temática ORDER & CHAOS. Cartel completo por noche publicado.'
   },
   {
     id: 'fcknye-2026',
@@ -160,6 +162,36 @@ export function thisWeek (now = new Date()) {
     const end = daysUntil(e.endDate || e.date)
     return end >= 0 && d <= 7
   })
+}
+
+/**
+ * Chequeo de integridad de los datos curados. Devuelve la lista de problemas
+ * (vacía = todo bien). Se usa en el build y en `events doctor`.
+ *
+ * Por qué existe: la agenda es data a mano; si un `endDate` es anterior al
+ * `date`, o si una fecha es inválida, el filtro de `upcoming()` esconde el
+ * evento en silencio y el sitio muestra una agenda incompleta sin avisar.
+ */
+export function validateEvents (list = EVENTS) {
+  const problems = []
+  const seen = new Set()
+  const isoOk = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(new Date(s + 'T00:00:00').getTime())
+
+  for (const e of list) {
+    const who = e.id || e.name || '(sin id)'
+    if (!e.id) problems.push(`${who}: falta id`)
+    if (e.id && seen.has(e.id)) problems.push(`${who}: id duplicado`)
+    if (e.id) seen.add(e.id)
+
+    if (!isoOk(e.date)) problems.push(`${who}: date inválida (${e.date})`)
+    if (e.endDate && !isoOk(e.endDate)) problems.push(`${who}: endDate inválida (${e.endDate})`)
+    if (isoOk(e.date) && isoOk(e.endDate) && e.endDate < e.date) {
+      problems.push(`${who}: endDate (${e.endDate}) es anterior a date (${e.date})`)
+    }
+    if (!Array.isArray(e.lineup)) problems.push(`${who}: lineup no es array`)
+    if (!Array.isArray(e.tags)) problems.push(`${who}: tags no es array`)
+  }
+  return problems
 }
 
 /** "30 dic" / "30 dic – 1 ene" */

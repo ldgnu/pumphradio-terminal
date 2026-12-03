@@ -15,7 +15,7 @@ import { openHistory, openFavorites } from './views.js'
 import { toggleAmbient, isAmbient } from './ambient.js'
 import { openHelp } from './help.js'
 import { setTheme, currentTheme, THEMES } from '../themes.js'
-import { upcoming, nyeEvents, thisWeek, fmtLine, fmtRange, daysUntil } from '../events.js'
+import { upcoming, nyeEvents, thisWeek, fmtLine, fmtRange, daysUntil, validateEvents, EVENTS } from '../events.js'
 
 let input = null
 let open = false
@@ -111,6 +111,14 @@ function run(cmd) {
       const rest = list.filter(e => daysUntil(e.date) > 0)
       const all = [...hoy, ...rest]
       log('> WEEK ' + all.length + ' · ' + all.map(e => fmtLine(e)).join('  ··  '))
+      break
+    }
+    case 'doctor':
+    case 'check': {
+      // Integridad de la agenda curada (fechas, ids, arrays).
+      const probs = validateEvents()
+      if (!probs.length) log('> DOCTOR OK · ' + EVENTS.length + ' eventos, 0 problemas')
+      else log('> DOCTOR · ' + probs.length + ' problema(s): ' + probs.join(' · '))
       break
     }
     case 'events':

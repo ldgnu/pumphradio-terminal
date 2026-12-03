@@ -9,7 +9,8 @@
     "fetch-news": "node scripts/fetch-news.mjs",
     "translate": "node scripts/translate.mjs",
     "refresh-news": "node scripts/fetch-news.mjs && node scripts/translate.mjs",
-    "build": "vite build",
+    "check-events": "node scripts/check-events.mjs",
+    "build": "node scripts/check-events.mjs && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
