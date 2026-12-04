@@ -35,6 +35,21 @@ function setFilter(v) {
   renderFilterChips()
 }
 
+// Predicado ÚNICO para chips y filtro: contador y click tienen que usar la
+// misma regla, si no el chip dice "12" y el panel queda vacío (bug 2026-12-03:
+// el chip "deep techno" contaba 12 con match laxo y filtraba exacto → 0,
+// porque los feeds etiquetan el género "deep", no "deep-techno").
+// Match por tokens: "deep-techno" matchea "deep" y "deep techno", pero
+// "hardcore" NO matchea "hardstyle" ni nada que solo lo contenga como substring.
+function matchesFilter(item, id) {
+  if (id === 'all') return true
+  const idTokens = String(id).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  return (item.genres || []).some((g) => {
+    const gTokens = String(g).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+    return gTokens.some((t) => idTokens.includes(t))
+  })
+}
+
 function $(sel) { return document.querySelector(sel) }
 
 export async function initNews() {
@@ -61,7 +76,7 @@ function itemsForStation(station) {
     if (manualFilter === 'all') return allItems
     // Sin fallback: si el género no tiene noticias, el panel queda vacío.
     // Mostrar "todas" mezclaba hardcore dentro de nujazz (bug reportado por Javi).
-    return allItems.filter((it) => (it.genres || []).includes(manualFilter))
+    return allItems.filter((it) => matchesFilter(it, manualFilter))
   }
   if (!station || !allItems.length) return allItems
   // Match exacto contra los subgéneros de la estación: un item entra solo si
@@ -79,7 +94,7 @@ function renderFilterChips() {
   const counts = { all: allItems.length }
   for (const f of NEWS_FILTERS) {
     if (f.id === 'all') continue
-    counts[f.id] = allItems.filter((it) => (it.genres || []).some((g) => g.includes(f.id) || f.id.includes(g))).length
+    counts[f.id] = allItems.filter((it) => matchesFilter(it, f.id)).length
   }
   bar.innerHTML = NEWS_FILTERS.map((f) => {
     const active = manualFilter === f.id
