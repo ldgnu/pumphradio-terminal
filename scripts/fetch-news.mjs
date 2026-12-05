@@ -26,7 +26,11 @@ const MAX_ITEMS = 25
 async function fetchFeed(feed) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const ctrl = new AbortController()
-    const t = setTimeout(() => ctrl.abort(), 15000)
+    // 25s, no 15s: el feed de We Rave You - Hardstyle tarda ~12s EN BUENAS
+    // condiciones (medido 2026-12-04: 11.8s, 27KB, 20 items). Con el techo de
+    // 15s pasaba raspando y cualquier lentitud lo tiraba; y como los 3
+    // reintentos comparten el mismo techo, abortaban los 3 seguidos.
+    const t = setTimeout(() => ctrl.abort(), 25000)
     try {
       const res = await fetch(feed.url, {
         signal: ctrl.signal,

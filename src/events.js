@@ -47,6 +47,27 @@ export const EVENTS = [
     note: '3 pisos · 20:00 a 06:00. Anthem oficial: GIFTIG (Dr Donk & DIKKE BAAP).'
   },
   {
+    id: 'epik-2026',
+    name: 'EPIK Festival',
+    date: '2026-12-12',
+    city: 'Sídney',
+    country: 'AU',
+    venue: '',
+    lineup: ['Project One', 'Code Black', 'Phuture Noize', 'Rebelion'],
+    tags: ['hardstyle'],
+    note: 'Estreno mundial de "MWI" de Rebelion.'
+  },
+  {
+    id: 'army-of-hardcore-2026',
+    name: 'Army of Hardcore',
+    date: '2026-12-25',
+    city: 'Oberhausen',
+    country: 'DE',
+    venue: '',
+    lineup: [],
+    tags: ['hardcore']
+  },
+  {
     id: 'thunderdome-2026',
     name: 'Thunderdome',
     date: '2026-12-11',
