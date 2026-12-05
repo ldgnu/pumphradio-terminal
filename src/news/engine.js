@@ -14,6 +14,11 @@ const NEWS_FILTERS = [
   { id: 'hardstyle', label: 'hardstyle' },
   { id: 'deep-techno', label: 'deep techno' },
   { id: 'nujazz', label: 'nujazz' },
+  // Cajón de sastre de los feeds (DJMAG, EDMTunes): no es subgénero de ninguna
+  // estación, así que en modo auto esas noticias nunca aparecían — 18 de 80
+  // (23%) quedaban invisibles salvo con el chip "todos". Tenerlo como chip
+  // propio las hace alcanzables sin ensuciar el filtro de cada frecuencia.
+  { id: 'electronica', label: 'electrónica' },
 ]
 let allItems = []
 let loaded = false
@@ -79,13 +84,23 @@ function itemsForStation(station) {
     return allItems.filter((it) => matchesFilter(it, manualFilter))
   }
   if (!station || !allItems.length) return allItems
-  // Match exacto contra los subgéneros de la estación: un item entra solo si
-  // comparte etiqueta con la estación. Nada de "si no hay, mostrá todo".
+  // Match por TOKENS, igual que los chips (matchesFilter). Con `includes` exacto
+  // el auto se rompía en cuanto un feed mandaba "Deep Techno" en vez de "deep"
+  // — exactamente el desajuste que dejó el chip "deep techno" contando 12 y
+  // filtrando 0. Un solo criterio para chips, filtro manual y modo auto.
   const keys = [...(station.subgenres || []), ...(station.genres || []), station.id]
-    .map((g) => String(g).toLowerCase())
-  return allItems.filter((it) =>
-    (it.genres || []).some((g) => keys.includes(String(g).toLowerCase()))
-  )
+    .flatMap((g) => String(g).toLowerCase().split(/[^a-z0-9]+/))
+    .filter(Boolean)
+  const uniq = [...new Set(keys)]
+  return allItems.filter((it) => matchesTokens(it, uniq))
+}
+
+/** true si algún género del item comparte un token con `keys`. */
+function matchesTokens(item, keys) {
+  return (item.genres || []).some((g) => {
+    const gt = String(g).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+    return gt.some((t) => keys.includes(t))
+  })
 }
 
 function renderFilterChips() {
