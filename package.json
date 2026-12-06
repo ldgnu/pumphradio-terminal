@@ -8,9 +8,10 @@
     "dev": "vite",
     "fetch-news": "node scripts/fetch-news.mjs",
     "translate": "node scripts/translate.mjs",
-    "refresh-news": "node scripts/fetch-news.mjs && node scripts/translate.mjs",
+    "refresh-news": "node scripts/fetch-news.mjs && node scripts/translate.mjs && node scripts/check-news.mjs --require-es",
     "check-events": "node scripts/check-events.mjs",
-    "build": "node scripts/check-events.mjs && vite build",
+    "check-news": "node scripts/check-news.mjs",
+    "build": "node scripts/check-events.mjs && node scripts/check-news.mjs && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
