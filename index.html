@@ -30,10 +30,22 @@
   <link rel="dns-prefetch" href="https://stream.zeno.fm">
   <link rel="preconnect" href="https://api.zeno.fm" crossorigin>
 
-  <!-- Fonts -->
+  <!-- Fonts: carga NO bloqueante. Con rel="stylesheet" el navegador frenaba el
+       primer render hasta resolver el CSS de Google Fonts (~150-400ms en 4G,
+       más si el DNS está frío). Acá se pide con rel="preload" as="style" y el
+       onload lo convierte en stylesheet activo: el HTML pinta enseguida con el
+       fallback monospace (--font ya declara ui-monospace/Menlo) y la fuente real
+       entra sin flash de layout — JetBrains Mono y el fallback son ambos
+       monoespaciados, así que las métricas no saltan.
+       <noscript> cubre a quien no ejecuta JS: ahí se pide como stylesheet normal. -->
+  <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+        onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+  </noscript>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
   <script type="module" src="/src/main.js"></script>
 </head>
