@@ -208,7 +208,18 @@ function openPane(item) {
   document.body.style.overflow = 'hidden' // el fondo no scrollea detrás del modal
   if (scrim) scrim.classList.add('show')
   document.getElementById('cmd-line')?.classList.add('dimmed')
-  $('#pane-close')?.focus({ preventScroll: true })
+  // Mover el foco ADENTRO del diálogo (WCAG 2.4.3). Preferimos el botón de
+  // cerrar; si no está, el primer focusable del panel. Sin esto el foco se
+  // quedaba en la lista de atrás y quien navega con teclado tabulaba por el
+  // fondo del documento, fuera del modal visible.
+  const closeBtn = $('#pane-close')
+  if (closeBtn) {
+    closeBtn.focus({ preventScroll: true })
+  } else {
+    const first = pane.querySelector('button, a[href], [tabindex]:not([tabindex="-1"])')
+    if (first) first.focus({ preventScroll: true })
+    else { pane.setAttribute('tabindex', '-1'); pane.focus({ preventScroll: true }) }
+  }
 }
 
 let paneTrigger = null
@@ -231,19 +242,25 @@ function constrainPaneFocus(e) {
 
 function closePane() {
   const pane = $('#news-pane')
+  if (!pane || !pane.classList.contains('open')) return // ya cerrado: no tocar el foco
   const scrim = $('#pane-scrim')
-  if (pane) {
-    pane.classList.remove('open')
-    pane.setAttribute('aria-hidden', 'true')
-  }
+  pane.classList.remove('open')
+  pane.setAttribute('aria-hidden', 'true')
   if (scrim) scrim.classList.remove('show')
   document.getElementById('cmd-line')?.classList.remove('dimmed')
   if (bodyOverflowRestore !== null) {
     document.body.style.overflow = bodyOverflowRestore
     bodyOverflowRestore = null
   }
-  paneTrigger?.focus({ preventScroll: true })
+  // Devolver el foco al disparador SOLO si sigue en el DOM y es focusable.
+  // Si la lista se re-renderizó mientras el panel estaba abierto, el nodo
+  // original ya no existe: enfocar un elemento huérfano tira el foco a <body>
+  // y el usuario de teclado queda perdido al principio del documento.
+  const target = paneTrigger
   paneTrigger = null
+  if (target && target.isConnected && typeof target.focus === 'function') {
+    target.focus({ preventScroll: true })
+  }
 }
 
 export function initPaneControls() {
