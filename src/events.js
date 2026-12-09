@@ -63,9 +63,10 @@ export const EVENTS = [
     date: '2026-12-25',
     city: 'Oberhausen',
     country: 'DE',
-    venue: '',
-    lineup: [],
-    tags: ['hardcore']
+    venue: 'Turbinenhalle',
+    lineup: ['Angerfist', 'DRS', 'Korsakoff', 'Miss K8', 'Partyraiser', 'The Dark Horror', 'Marc Acardipane'],
+    tags: ['hardcore'],
+    note: '7 áreas · +60 acts. Cartel completo por área publicado.'
   },
   {
     id: 'thunderdome-2026',
@@ -90,6 +91,17 @@ export const EVENTS = [
     lineup: ['Angerfist', 'Showtek', 'Rebelion', 'Partyraiser', 'Rooler', 'Sickmode', 'Dimitri K', 'Miss K8'],
     tags: ['hardstyle', 'hardcore', 'rawstyle'],
     note: 'Tres días: 30 y 31 dic + 1 ene. Battles tipo Deadly Guns vs Miss K8.'
+  },
+  {
+    id: 'bloodline-2027',
+    name: 'Bloodline: Warbound Protocol',
+    date: '2027-01-09',
+    city: 'Róterdam',
+    country: 'NL',
+    venue: 'Maassilo',
+    lineup: ['Unresolved', 'Radical Redemption', 'Rejecta', 'Bloodlust', 'E-Force'],
+    tags: ['rawstyle', 'hardcore'],
+    note: 'Release party del álbum nuevo de Unresolved · 13:00 a 23:00. Fase 1 sold out.'
   },
   {
     id: 'rebirth-2027',
@@ -162,8 +174,13 @@ export function upcoming (list = EVENTS) {
  */
 export function nyeEvents (now = new Date()) {
   const y = now.getFullYear()
-  const from = `${y}-12-26`
-  const to = `${y + 1}-01-02`
+  // La ventana cruza el cambio de año: el 1 y 2 de enero la ventana viva es la
+  // que arrancó el 26/12 del año ANTERIOR (el 1/01 FCKNYE sigue en juego y no
+  // tiene que desaparecer). Sin este anclaje, `from` saltaba al 26/12 del año
+  // nuevo y `/nye` devolvía vacío justamente 31 dic → 2 ene, cuando más se usa.
+  const enVentana = now.getMonth() === 0 && now.getDate() <= 2
+  const from = `${enVentana ? y - 1 : y}-12-26`
+  const to = `${enVentana ? y : y + 1}-01-02`
   const all = upcoming()
   return all.filter(e => {
     const start = e.date
