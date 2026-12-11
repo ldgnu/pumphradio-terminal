@@ -329,6 +329,34 @@ html, body {
 @keyframes pulse { 0%,100% {opacity:1} 50% {opacity:0.3} }
 
 /* --- News (signal intelligence) --- */
+/* --- Pin de agenda (ON THE HORIZON) --- */
+.events { margin-top: 18px; }
+.events[hidden] { display: none; }
+.events .section-title { color: var(--accent); margin-bottom: 8px; }
+.events-list { display: flex; flex-direction: column; gap: 6px; }
+.ev-item {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-left: 2px solid var(--border);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+}
+.ev-when { display: flex; flex-direction: column; gap: 1px; flex: 0 0 auto; min-width: 74px; }
+.ev-date { font-size: 11px; color: var(--fg); white-space: nowrap; }
+.ev-urg {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+/* Urgencia: lo que está por pasar se marca en acento; lo inminente, encendido. */
+.ev-urg.is-soon { color: var(--accent); }
+.ev-urg.is-live { color: var(--accent); font-weight: 700; }
+.ev-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.ev-name { font-size: 12px; font-weight: 700; color: var(--fg); }
+.ev-where, .ev-lineup { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .news { margin-top: 18px; }
 .news .section-title { color: var(--accent); }
 .news-filter { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 8px 8px; }

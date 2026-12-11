@@ -19,6 +19,7 @@ import { openHelp } from './ui/help.js'
 import { openHistory, openFavorites, currentTrackLine } from './ui/views.js'
 import { initAmbient, initAmbientControls, toggleAmbient, closeAmbient, openAmbient, isAmbient } from './ui/ambient.js'
 import { initTheme, cycleTheme, setTheme, currentTheme } from './themes.js'
+import { initEventsPin } from './ui/events-pin.js'
 
 let viz = null
 let commandOpen = false
@@ -28,6 +29,7 @@ function init() {
   initShell()
   initCommand()
   initNews()
+  initEventsPin()
   initPaneControls()
   initPlayerBar()
   initStreamState()

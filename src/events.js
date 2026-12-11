@@ -76,9 +76,9 @@ export const EVENTS = [
     city: 'Amberes',
     country: 'BE',
     venue: 'Sportpaleis',
-    lineup: [],
+    lineup: ['Angerfist', 'Miss K8', 'Deadly Guns', 'Dr. Peacock'],
     tags: ['hardcore'],
-    note: 'AFAS Dome · dos noches, temática ORDER & CHAOS. Cartel completo por noche publicado.'
+    note: 'AFAS Dome · dos noches ORDER & CHAOS. Viernes agotado. Cartel completo por noche publicado.'
   },
   {
     id: 'fcknye-2026',
