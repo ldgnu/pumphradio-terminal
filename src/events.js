@@ -89,6 +89,14 @@ export const EVENTS = [
     country: 'BE',
     venue: 'Brussels Expo',
     lineup: ['Angerfist', 'Showtek', 'Rebelion', 'Partyraiser', 'Rooler', 'Sickmode', 'Dimitri K', 'Miss K8'],
+    // Cartel por jornada: los festivales multi-día publican un cartel distinto
+    // por noche y el `lineup` plano perdía esa info. Opcional: si no está, todo
+    // sigue funcionando con el lineup de arriba.
+    lineupByDay: [
+      { date: '2026-12-30', acts: ['Angerfist', 'Rebelion', 'Dimitri K'] },
+      { date: '2026-12-31', acts: ['Showtek', 'Rooler', 'Sickmode'] },
+      { date: '2027-01-01', acts: ['Partyraiser', 'Miss K8', 'Deadly Guns'] }
+    ],
     tags: ['hardstyle', 'hardcore', 'rawstyle'],
     note: 'Tres días: 30 y 31 dic + 1 ene. Battles tipo Deadly Guns vs Miss K8.'
   },
@@ -227,9 +235,47 @@ export function validateEvents (list = EVENTS) {
       problems.push(`${who}: endDate (${e.endDate}) es anterior a date (${e.date})`)
     }
     if (!Array.isArray(e.lineup)) problems.push(`${who}: lineup no es array`)
+
+    // lineupByDay es opcional, pero si está tiene que ser consistente: fechas
+    // válidas dentro del rango del evento y acts como array. Un día fuera de
+    // rango es data mal cargada que después nadie ve (el render lo ignora).
+    if (e.lineupByDay !== undefined) {
+      if (!Array.isArray(e.lineupByDay)) {
+        problems.push(`${who}: lineupByDay no es array`)
+      } else {
+        for (const day of e.lineupByDay) {
+          if (!day || typeof day !== 'object') { problems.push(`${who}: lineupByDay con entrada inválida`); continue }
+          if (!isoOk(day.date)) {
+            problems.push(`${who}: lineupByDay con fecha inválida (${day.date})`)
+          } else {
+            const end = e.endDate || e.date
+            if (isoOk(e.date) && (day.date < e.date || day.date > end)) {
+              problems.push(`${who}: lineupByDay ${day.date} está fuera del rango ${e.date}..${end}`)
+            }
+          }
+          if (!Array.isArray(day.acts)) problems.push(`${who}: lineupByDay ${day.date} sin array acts`)
+        }
+      }
+    }
     if (!Array.isArray(e.tags)) problems.push(`${who}: tags no es array`)
   }
   return problems
+}
+
+/**
+ * Cartel por jornada en una línea: "30 dic: A, B · 31 dic: C, D". Devuelve ''
+ * si el evento no tiene lineupByDay (los de un solo día no lo necesitan).
+ */
+export function fmtLineupByDay (e) {
+  if (!Array.isArray(e.lineupByDay) || !e.lineupByDay.length) return ''
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const short = (iso) => {
+    const [, m, d] = iso.split('-').map(Number)
+    return `${d} ${MES[m - 1]}`
+  }
+  return e.lineupByDay
+    .map((day) => `${short(day.date)}: ${(day.acts || []).join(', ')}`)
+    .join(' · ')
 }
 
 /** "30 dic" / "30 dic – 1 ene" */

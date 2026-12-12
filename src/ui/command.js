@@ -15,7 +15,7 @@ import { openHistory, openFavorites } from './views.js'
 import { toggleAmbient, isAmbient } from './ambient.js'
 import { openHelp } from './help.js'
 import { setTheme, currentTheme, THEMES } from '../themes.js'
-import { upcoming, nyeEvents, thisWeek, fmtLine, fmtRange, daysUntil, validateEvents, EVENTS } from '../events.js'
+import { upcoming, nyeEvents, thisWeek, fmtLine, fmtRange, fmtLineupByDay, daysUntil, validateEvents, EVENTS } from '../events.js'
 
 let input = null
 let open = false
@@ -139,7 +139,12 @@ function run(cmd) {
       if (!e) { log('> event not found: ' + (q || '(vacío)') + ' · try events'); break }
       const dias = daysUntil(e.date)
       const cuando = dias < 0 ? 'en curso' : dias === 0 ? 'HOY' : `en ${dias}d`
-      const lineup = e.lineup.length ? ' · LINE-UP: ' + e.lineup.join(', ') : ''
+      // Si hay cartel por jornada, ese manda: el lineup plano repetiría a
+      // todos los artistas sin decir qué día toca cada uno.
+      const byDay = fmtLineupByDay(e)
+      const lineup = byDay
+        ? ' · POR DÍA: ' + byDay
+        : (e.lineup.length ? ' · LINE-UP: ' + e.lineup.join(', ') : '')
       const note = e.note ? ' · ' + e.note : ''
       log(`> ${e.name} · ${fmtRange(e)} · ${cuando}${e.city ? ' · ' + e.city : ''}${e.venue ? ' · ' + e.venue : ''}${lineup}${note}`)
       break
