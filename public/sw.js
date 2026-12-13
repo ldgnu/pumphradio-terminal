@@ -4,7 +4,7 @@
 // NUNCA cachea streams de audio. news.json va network-first con copia offline
 // (caché NEWS_CACHE): fresco con red, legible sin conexión.
 // IMPORTANTE: subir SW_VERSION en cada release que cambie assets sin hash.
-const SW_VERSION = 'v10';
+const SW_VERSION = 'v11';
 const CACHE_NAME = 'pumphradio-shell-' + SW_VERSION;
 // Caché dedicada para news.json (fallback offline). NO se limpia en activate:
 // si muere la red, la última lista de noticias conocida sigue legible.
