@@ -58,6 +58,16 @@ export const EVENTS = [
     note: 'Estreno mundial de "MWI" de Rebelion.'
   },
   {
+    id: 'top100-2026',
+    name: 'Q-dance Hardstyle Top 100',
+    date: '2026-12-16',
+    city: '',
+    venue: 'Online · YouTube',
+    lineup: [],
+    tags: ['hardstyle'],
+    note: 'Cuenta regresiva oficial del Top 100 del año, en vivo 17:00-22:00 CET (13:00-18:00 ARG). Conducen Audiofreq y E-Life.'
+  },
+  {
     id: 'army-of-hardcore-2026',
     name: 'Army of Hardcore',
     date: '2026-12-25',
