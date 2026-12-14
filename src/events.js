@@ -155,7 +155,7 @@ export const EVENTS = [
     venue: 'Evenemententerrein',
     lineup: [],
     tags: ['hardcore'],
-    note: 'Se expande a 3 días (agrega jueves). Tema: FUEL THE CHAOS.'
+    note: 'Se expande a 3 dias (agrega jueves). Tema: FUEL THE CHAOS. 17 hosts por jornada (Masters of Hardcore, Snakepit, PRSPCT, BKJN...). Wishlist 11/1, entradas 25/1.'
   }
 ]
 
