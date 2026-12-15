@@ -42,7 +42,7 @@ export function openFavorites() {
       <div class="hist-row fav-row">
         <span class="hist-artist">${esc(f.artist || '—')}</span>
         <span class="hist-track dim">${esc(f.track)}</span>
-        <button class="fav-del" data-i="${i}">✕</button>
+        <button class="fav-del" data-i="${i}" type="button" aria-label="Quitar de favoritos">✕</button>
       </div>`).join('')
   }
   setOverlayContent('FAVORITES ♥', `

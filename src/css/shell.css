@@ -781,7 +781,8 @@ body.ambient .ambient-layer { display: flex; }
   -webkit-appearance: none; appearance: none; border-radius: 0;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.fav-del:hover { border-color: var(--error); color: var(--error); }
+.fav-del:hover, .fav-del:focus-visible { border-color: var(--error); color: var(--error); }
+.fav-del:focus-visible { outline: 2px solid var(--error); outline-offset: 2px; }
 
 /* ---- Feedback táctil: press en botones, filas de estación, noticias y tabs ---- */
 button,
