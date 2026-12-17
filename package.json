@@ -13,7 +13,7 @@
     "check-news": "node scripts/check-news.mjs",
     "check-pin": "node scripts/check-events-pin.mjs",
     "check-a11y": "node scripts/check-favorites-a11y.mjs",
-    "build": "node scripts/check-events.mjs && node scripts/check-news.mjs && vite build",
+    "build": "node scripts/check-events.mjs && node scripts/check-news.mjs && node scripts/check-stations-escape.mjs && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
