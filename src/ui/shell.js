@@ -3,6 +3,7 @@
  * Actualiza solo los nodos que cambian (no re-renderiza todo) para rendimiento.
  */
 import { STATIONS, getState, on } from '../store.js'
+import { audio } from '../engine/audio.js'
 
 function $(sel) { return document.querySelector(sel) }
 let lastPbTrack = undefined
@@ -19,6 +20,7 @@ export function initShell() {
   on('buffered', renderStatusBar)
   on('volume', renderStatusBar)
   on('volume', renderVolumeIcon)
+  audio.audio.addEventListener('volumechange', renderPlayIcon)
   on('elapsed', () => { const el = $('#elapsed'); if (el) el.textContent = fmtElapsed(getState().elapsed) })
   on('booted', () => { startClock(); renderStatusBar() })
 
@@ -28,13 +30,15 @@ export function initShell() {
 }
 
 function renderPlayIcon() {
-  const playing = getState().playing
+  const playing = getState().playing && !audio.isMutedAutostart()
   const p = $('#pb-icon-play')
   const ps = $('#pb-icon-pause')
   if (p) p.classList.toggle('hidden', playing)
   if (ps) ps.classList.toggle('hidden', !playing)
   const btn = $('#btn-play')
   if (btn) btn.classList.toggle('playing', playing)
+  const label = $('#pb-play-label')
+  if (label) label.textContent = playing ? 'Pausar' : 'Escuchar en vivo'
   // FX: pulse del borde izquierdo del player bar
   const bar = document.querySelector('.player-bar')
   if (bar) bar.classList.toggle('playing', playing)
