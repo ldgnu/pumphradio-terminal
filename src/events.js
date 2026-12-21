@@ -122,6 +122,17 @@ export const EVENTS = [
     note: 'Release party del álbum nuevo de Unresolved · 13:00 a 23:00. Fase 1 sold out.'
   },
   {
+    id: 'moh-2027',
+    name: 'Masters of Hardcore — The Masterplan',
+    date: '2027-03-27',
+    city: "'s-Hertogenbosch",
+    country: 'NL',
+    venue: 'Brabanthallen',
+    lineup: [],
+    tags: ['hardcore'],
+    note: 'Cartel completo publicado el 17/12. Tema: The Masterplan.'
+  },
+  {
     id: 'rebirth-2027',
     name: 'REBiRTH Festival',
     date: '2027-04-09',
