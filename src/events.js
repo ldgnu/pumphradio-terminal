@@ -304,9 +304,15 @@ export function fmtRange (e) {
 
 /** Línea compacta para la línea de comando. */
 export function fmtLine (e, { showDays = true } = {}) {
-  const left = daysUntil(e.endDate || e.date)
+  // La cuenta regresiva es hacia el INICIO (días hasta endDate contaba la
+  // duración del festival: un multi-día a 11 días decía "en 13d"). Si ya
+  // arrancó y no terminó, es EN CURSO, no un countdown.
+  const start = daysUntil(e.date)
+  const end = daysUntil(e.endDate || e.date)
   const when = showDays
-    ? (left === 0 ? 'HOY' : left === 1 ? 'MAÑANA' : `en ${left}d`)
+    ? (start < 0 && end >= 0
+        ? 'EN CURSO'
+        : start === 0 ? 'HOY' : start === 1 ? 'MAÑANA' : `en ${start}d`)
     : ''
   const parts = [`${fmtRange(e)} ${e.name}`]
   if (e.city) parts.push(e.city)
