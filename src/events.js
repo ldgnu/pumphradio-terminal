@@ -128,9 +128,13 @@ export const EVENTS = [
     city: "'s-Hertogenbosch",
     country: 'NL',
     venue: 'Brabanthallen',
-    lineup: [],
-    tags: ['hardcore'],
-    note: 'Cartel completo publicado el 17/12. Tema: The Masterplan.'
+    lineup: ['Complex (LIVE)', 'Dogfist (Mad Dog & Angerfist)', 'Miss K8', 'The Darkraver', 'The Viper', 'Panic & Vince', 'Kili & Revealer', 'Deadly Guns & The Dark Horror', 'Hysta & Never Surrender', 'Missy & Satirized', 'Paul Elstak & Korsakoff', 'Partyraiser F2F Ruffneck', 'Dione F2F J.D.A.', 'Catscan & Ophidian', 'Neophyte', 'Barber & Spitnoise', '99PRBLMZ', 'N-Vitral', 'Radium', 'Noisekick', 'The Vizitor'],
+    tags: ['hardcore', 'uptempo', 'frenchcore'],
+    // Cartel completo publicado el 17/12 (hardstyle.com). Mainstage: liveact
+    // nuevo de Complex, Dogfist = Mad Dog & Angerfist b2b, 15 años de Miss K8
+    // en el MOH y Hour of Heritage (early hardcore). Stages de uptempo, early,
+    // millennium, frenchcore y terror; afterparty Masters of the After.
+    note: 'Cartel completo publicado el 17/12. Tema: The Masterplan. Entradas a la venta.'
   },
   {
     id: 'rebirth-2027',
