@@ -1,5 +1,5 @@
 /**
- * boot.js — Secuencia de arranque terminal (1.5-2s), saltable.
+ * boot.js — Secuencia breve de arranque terminal, una vez por pestaña y saltable.
  * Logo ASCII + typewriter + barra de progreso. Todo estético, no bloquea.
  */
 import { boot } from '../store.js'
@@ -38,7 +38,24 @@ export function initBoot(onDone) {
   const overlay = document.getElementById('boot')
   if (!overlay) { boot(); onDone && onDone(); return }
 
-  overlay.addEventListener('click', () => finish())
+  const seenKey = 'pumphradio_intro_seen'
+  const reveal = () => {
+    overlay.remove()
+    boot()
+    onDone?.()
+  }
+  let alreadySeen = false
+  try { alreadySeen = sessionStorage.getItem(seenKey) === '1' } catch {}
+  if (alreadySeen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reveal()
+    return
+  }
+
+  let done = false
+  let animationTimer
+  const next = (fn, ms) => { animationTimer = setTimeout(fn, ms) }
+  const deadline = setTimeout(finish, 950)
+  overlay.addEventListener('click', finish, { once: true })
 
   // Salto con tecla (bug QA 17/sep: solo respondía al click)
   const onKey = (e) => {
@@ -62,7 +79,7 @@ export function initBoot(onDone) {
     if (logoLine < LOGO.length) {
       logoWrap.textContent += LOGO[logoLine] + '\n'
       logoLine++
-      setTimeout(drawLogo, 26)
+      next(drawLogo, 15)
     } else {
       drawLines()
     }
@@ -90,15 +107,15 @@ export function initBoot(onDone) {
     if (idx <= label.length) {
       row.innerHTML = `<span class="boot-label">${label.slice(0, idx)}</span>`
       idx++
-      setTimeout(() => typeRow(row, label, status, idx), 6)
+      next(() => typeRow(row, label, status, idx), 3)
     } else {
       row.innerHTML = `<span class="boot-label">${label}</span><span class="boot-status"> ${status}</span>`
       lineIdx++
-      setTimeout(drawLines, 70)
+      next(drawLines, 28)
     }
   }
 
-  // Barra de progreso determinista (1.2s)
+  // Barra de progreso visual, acotada por el límite del arranque
   const barWrap = document.createElement('div')
   barWrap.className = 'boot-bar-wrap'
   const bar = document.createElement('div')
@@ -114,26 +131,24 @@ export function initBoot(onDone) {
       ready.className = 'boot-ready'
       ready.innerHTML = '<span class="dim">NODE: SOUTH-AMERICA-01</span> <span class="dim">STATUS: ONLINE</span><br>&gt; READY_'
       body.appendChild(ready)
-      setTimeout(finish, 500)
+      next(finish, 100)
       return
     }
     pct += Math.random() * 14 + 4
     pct = Math.min(100, pct)
     bar.style.width = pct + '%'
-    setTimeout(progress, 120)
+    next(progress, 60)
   }
 
-  const finished = { done: false }
   function finish() {
-    if (finished.done) return
-    finished.done = true
+    if (done) return
+    done = true
+    clearTimeout(deadline)
+    clearTimeout(animationTimer)
+    try { sessionStorage.setItem(seenKey, '1') } catch {}
     document.removeEventListener('keydown', onKey)
     overlay.classList.add('hide')
-    setTimeout(() => {
-      overlay.remove()
-      boot()
-      onDone && onDone()
-    }, 250)
+    setTimeout(reveal, 180)
   }
 
   drawLogo()
