@@ -25,6 +25,7 @@ export function openOverlay(title) {
   // a11y: guardar el foco actual, mandarlo al overlay y devolverlo al cerrar
   if (!open) lastFocus = document.activeElement
   ov.classList.add('open')
+  ov.removeAttribute('inert')
   ov.setAttribute('aria-hidden', 'false')
   open = true
   $('ov-close')?.focus({ preventScroll: true })
@@ -32,16 +33,26 @@ export function openOverlay(title) {
 }
 
 export function closeOverlay() {
+  if (!open) return
   const ov = $('overlay')
+  open = false
+
+  // No ocultar un elemento que todavía contiene el foco. Los atajos
+  // también pueden abrir el diálogo desde body (que no recibe focus()).
+  const target = lastFocus
+  lastFocus = null
+  if (target && document.contains(target) && !ov?.contains(target)) {
+    target.focus({ preventScroll: true })
+  }
+  if (ov?.contains(document.activeElement)) {
+    $('btn-help')?.focus({ preventScroll: true })
+  }
+  if (ov?.contains(document.activeElement)) document.activeElement.blur()
   if (ov) {
     ov.classList.remove('open')
+    ov.setAttribute('inert', '')
     ov.setAttribute('aria-hidden', 'true')
   }
-  open = false
-  if (lastFocus && document.contains(lastFocus)) {
-    lastFocus.focus({ preventScroll: true })
-  }
-  lastFocus = null
   document.getElementById('cmd-line')?.classList.remove('dimmed')
 }
 
